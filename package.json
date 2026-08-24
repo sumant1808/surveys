@@ -1,0 +1,20 @@
+{
+  "name": "banking-capability-map",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "build:web": "npm run build -w apps/web",
+    "build:api": "npm run build -w apps/api",
+    "build:shared": "npm run build -w packages/shared",
+    "test:shared": "npm run test -w packages/shared",
+    "typecheck": "npm run typecheck -w packages/shared && npm run typecheck -w apps/web && npm run typecheck -w apps/api"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  }
+}
