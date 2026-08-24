@@ -1,7 +1,15 @@
 import { DOMAINS } from "@bcm/shared";
 import type { RatingsState } from "../types";
 
-export function TopBar({ ratings }: { ratings: RatingsState }) {
+export function TopBar({
+  ratings,
+  email,
+  onSignOut,
+}: {
+  ratings: RatingsState;
+  email?: string | null;
+  onSignOut?: () => void;
+}) {
   const done = DOMAINS.length; // all 12 domains have hardcoded content in this build
   let ratingsSet = 0;
   for (const domainRatings of Object.values(ratings)) {
@@ -27,6 +35,17 @@ export function TopBar({ ratings }: { ratings: RatingsState }) {
           <span className="dot amber" />
           {ratingsSet} maturity ratings set
         </div>
+        {email && (
+          <div className="pill">
+            <span className="dot grey" />
+            {email}
+            {onSignOut && (
+              <button type="button" onClick={onSignOut}>
+                Sign out
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

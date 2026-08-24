@@ -1,6 +1,10 @@
 import { DOMAINS } from "@bcm/shared";
 
-const TABS = [{ id: "overview", label: "Overview" }, ...DOMAINS.map((d) => ({ id: d.id, label: d.label }))];
+const TABS = [
+  { id: "overview", label: "Overview" },
+  ...DOMAINS.map((d) => ({ id: d.id, label: d.label })),
+  { id: "dashboard", label: "Dashboard" },
+];
 
 export function TabBar({ activeTab, onSelect }: { activeTab: string; onSelect: (id: string) => void }) {
   return (

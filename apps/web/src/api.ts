@@ -1,4 +1,4 @@
-import type { AssessmentResponse, Maturity, Horizon } from "@bcm/shared";
+import type { AssessmentResponse, DashboardResponse, Maturity, Horizon } from "@bcm/shared";
 
 const API_URL = import.meta.env.VITE_API_URL as string | undefined;
 
@@ -9,7 +9,7 @@ if (!API_URL) {
 
 let authHeader: () => Record<string, string> = () => ({});
 
-/** Wired up in step 5 (Cognito integration) to attach a Bearer token to every request. */
+/** Set by AuthContext once signed in, to attach a Bearer id-token to every request. */
 export function setAuthHeaderProvider(fn: () => Record<string, string>) {
   authHeader = fn;
 }
@@ -32,6 +32,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export function getAssessment(): Promise<AssessmentResponse> {
   return request<AssessmentResponse>("/assessment");
+}
+
+export function getDashboard(): Promise<DashboardResponse> {
+  return request<DashboardResponse>("/dashboard");
 }
 
 export function patchMaturity(domainId: string, capabilityId: string, maturity: Maturity | null) {

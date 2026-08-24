@@ -4,9 +4,22 @@ import { TopBar } from "./components/TopBar";
 import { TabBar } from "./components/TabBar";
 import { OverviewPanel } from "./components/OverviewPanel";
 import { DomainPanel } from "./components/DomainPanel";
+import { DashboardPanel } from "./components/DashboardPanel";
+import { LoginPage } from "./components/LoginPage";
 import { useAssessment } from "./useAssessment";
+import { useAuth } from "./AuthContext";
 
 export default function App() {
+  const { isAuthenticated, email, logout } = useAuth();
+
+  if (!isAuthenticated) {
+    return <LoginPage />;
+  }
+
+  return <SurveyApp email={email} onSignOut={logout} />;
+}
+
+function SurveyApp({ email, onSignOut }: { email: string | null; onSignOut: () => void }) {
   const [activeTab, setActiveTab] = useState("overview");
   const { ratings, horizons, isLoading, isError, error, refetch, setMaturity, setHorizon } = useAssessment();
 
@@ -33,7 +46,7 @@ export default function App() {
 
   return (
     <>
-      <TopBar ratings={ratings} />
+      <TopBar ratings={ratings} email={email} onSignOut={onSignOut} />
       <TabBar activeTab={activeTab} onSelect={setActiveTab} />
 
       <div className={`panel ${activeTab === "overview" ? "active" : ""}`}>
@@ -53,7 +66,11 @@ export default function App() {
         </div>
       ))}
 
-      <footer>Ratings persist server-side · shared across everyone with access to this deployment</footer>
+      <div className={`panel ${activeTab === "dashboard" ? "active" : ""}`}>
+        <DashboardPanel />
+      </div>
+
+      <footer>Ratings persist server-side, per user · Dashboard aggregates every user's responses</footer>
     </>
   );
 }

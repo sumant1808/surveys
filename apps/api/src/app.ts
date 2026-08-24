@@ -7,7 +7,7 @@ import {
   putHorizonBodySchema,
   type AssessmentResponse,
 } from "@bcm/shared";
-import type { RatingsStore } from "./store";
+import type { RatingsStore, DashboardResponse } from "./store";
 import { authMiddleware, type AuthedRequest } from "./auth";
 
 export function createApp(store: RatingsStore) {
@@ -16,9 +16,15 @@ export function createApp(store: RatingsStore) {
   app.use(express.json());
   app.use(authMiddleware);
 
-  app.get("/assessment", async (_req, res) => {
-    const data = await store.getAssessment();
+  app.get("/assessment", async (req: AuthedRequest, res) => {
+    // authMiddleware guarantees req.user.email when we get here (401 otherwise)
+    const data = await store.getAssessment(req.user!.email);
     const body: AssessmentResponse = data;
+    res.json(body);
+  });
+
+  app.get("/dashboard", async (_req, res) => {
+    const body: DashboardResponse = await store.getDashboard();
     res.json(body);
   });
 
@@ -31,7 +37,13 @@ export function createApp(store: RatingsStore) {
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid body", details: parsed.error.flatten() });
     }
-    const record = await store.putMaturity(domainId, capabilityId, parsed.data.maturity, req.user?.sub ?? null);
+    const record = await store.putMaturity(
+      req.user!.email,
+      domainId,
+      capabilityId,
+      parsed.data.maturity,
+      req.user!.email
+    );
     res.json(record);
   });
 
@@ -44,7 +56,7 @@ export function createApp(store: RatingsStore) {
     if (!parsed.success) {
       return res.status(400).json({ error: "Invalid body", details: parsed.error.flatten() });
     }
-    const record = await store.putHorizon(domainId, parsed.data.horizon, req.user?.sub ?? null);
+    const record = await store.putHorizon(req.user!.email, domainId, parsed.data.horizon, req.user!.email);
     res.json(record);
   });
 

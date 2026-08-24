@@ -37,3 +37,16 @@ export type PutHorizonBody = z.infer<typeof putHorizonBodySchema>;
 export type CapabilityRating = z.infer<typeof capabilityRatingSchema>;
 export type DomainHorizon = z.infer<typeof domainHorizonSchema>;
 export type AssessmentResponse = z.infer<typeof assessmentResponseSchema>;
+
+/** Aggregate dashboard view — per domain, counts of users per maturity/horizon value
+ *  (distribution, not an average — see plan decision). Not request-validated, so plain
+ *  interfaces rather than a zod schema; server only ever produces this shape. */
+export interface DashboardDomain {
+  domainId: string;
+  horizonCounts: Record<string, number>;
+  capabilities: Record<string, Record<string, number>>; // capabilityId -> maturity value -> count of users
+}
+
+export interface DashboardResponse {
+  domains: DashboardDomain[];
+}

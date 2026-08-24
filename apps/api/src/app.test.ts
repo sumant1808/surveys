@@ -24,7 +24,7 @@ describe("api routes", () => {
       .send({ maturity: "High" });
     expect(patch.status).toBe(200);
     expect(patch.body.maturity).toBe("High");
-    expect(patch.body.updatedBy).toBe("local-dev-user");
+    expect(patch.body.updatedBy).toBe("dev@localhost");
 
     const get = await request(app).get("/assessment");
     expect(get.body.ratings).toHaveLength(1);
@@ -69,6 +69,19 @@ describe("api routes", () => {
       .send({ maturity: null });
     expect(res.status).toBe(200);
     expect(res.body.maturity).toBeNull();
+  });
+
+  it("GET /dashboard aggregates ratings/horizons as per-value counts", async () => {
+    await request(app)
+      .patch("/domains/retail/capabilities/customer-onboarding-and-kyc/maturity")
+      .send({ maturity: "High" });
+    await request(app).put("/domains/retail/horizon").send({ horizon: "Near-term" });
+
+    const res = await request(app).get("/dashboard");
+    expect(res.status).toBe(200);
+    const retail = res.body.domains.find((d: { domainId: string }) => d.domainId === "retail");
+    expect(retail.horizonCounts).toEqual({ "Near-term": 1 });
+    expect(retail.capabilities["customer-onboarding-and-kyc"]).toEqual({ High: 1 });
   });
 });
 

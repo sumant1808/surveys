@@ -81,6 +81,9 @@ export class ApiStack extends Stack {
     const assessment = api.root.addResource("assessment");
     assessment.addMethod("GET", integration, methodOptions);
 
+    const dashboard = api.root.addResource("dashboard");
+    dashboard.addMethod("GET", integration, methodOptions);
+
     const domains = api.root.addResource("domains");
     const domain = domains.addResource("{domainId}");
 
